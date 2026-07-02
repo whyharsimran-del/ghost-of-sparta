@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GHOST OF SPARTA — Cricket 24</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#08080d;
+    --bg2:#111018;
+    --bg3:#17151f;
+    --red:#ff2d4d;
+    --red-dim:#7a1225;
+    --cyan:#29f1e6;
+    --gold:#ffbc3d;
+    --text:#eef0f5;
+    --text-dim:#9a9ab0;
+    --line:rgba(255,255,255,0.09);
+    --font-display:'Cinzel', serif;
+    --font-body:'Rajdhani', sans-serif;
+    --font-mono:'Share Tech Mono', monospace;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    font-size:18px;
+    line-height:1.5;
+    overflow-x:hidden;
+  }
+
+  a{color:inherit;text-decoration:none;}
+
+  ::selection{background:var(--red);color:#000;}
+
+  :focus-visible{
+    outline:2px solid var(--cyan);
+    outline-offset:3px;
+  }
+
+  .wrap{
+    max-width:1160px;
+    margin:0 auto;
+    padding:0 32px;
+  }
+
+  /* ---------- background texture ---------- */
+  .grid-floor{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+    background-image:
+      linear-gradient(rgba(41,241,230,0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(41,241,230,0.045) 1px, transparent 1px);
+    background-size:44px 44px;
+    -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%, black 30%, transparent 75%);
+            mask-image:radial-gradient(ellipse 80% 60% at 50% 0%, black 30%, transparent 75%);
+  }
+
+  /* ---------- nav ---------- */
+  header{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:rgba(8,8,13,0.82);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  nav{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:18px 32px;
+    max-width:1160px;
+    margin:0 auto;
+  }
+  .brand{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:20px;
+    letter-spacing:2px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .brand .mark{
+    width:10px;height:10px;
+    background:var(--red);
+    box-shadow:0 0 10px var(--red), 0 0 22px var(--red);
+    transform:rotate(45deg);
+    flex-shrink:0;
+  }
+  .navlinks{
+    display:flex;
+    gap:34px;
+    font-size:14px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    font-weight:600;
+    color:var(--text-dim);
+  }
+  .navlinks a{transition:color .2s;}
+  .navlinks a:hover{color:var(--cyan);}
+  .nav-cta{
+    font-family:var(--font-mono);
+    font-size:13px;
+    letter-spacing:1px;
+    color:var(--bg);
+    background:var(--cyan);
+    padding:9px 18px;
+    border:1px solid var(--cyan);
+    transition:all .2s;
+  }
+  .nav-cta:hover{background:transparent;color:var(--cyan);box-shadow:0 0 16px rgba(41,241,230,0.4);}
+  .navlinks-mobile{display:none;}
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;
+    z-index:1;
+    padding:100px 32px 90px;
+    max-width:1160px;
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:1.15fr 0.85fr;
+    gap:50px;
+    align-items:center;
+  }
+  .hero-eyebrow{
+    font-family:var(--font-mono);
+    font-size:13px;
+    letter-spacing:4px;
+    color:var(--red);
+    text-transform:uppercase;
+    margin-bottom:18px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .hero-eyebrow::before{
+    content:'';
+    width:26px;height:1px;
+    background:var(--red);
+  }
+  h1.title{
+    font-family:var(--font-display);
+    font-weight:900;
+    font-size:clamp(46px, 6.4vw, 84px);
+    line-height:0.98;
+    letter-spacing:1px;
+    text-transform:uppercase;
+  }
+  h1.title .ghost{
+    display:block;
+    color:var(--text);
+    -webkit-text-stroke:1px rgba(255,255,255,0.15);
+  }
+  h1.title .sparta{
+    display:block;
+    color:transparent;
+    -webkit-text-stroke:1.5px var(--red);
+    text-shadow:0 0 26px rgba(255,45,77,0.55);
+    animation:flicker 6s infinite;
+  }
+  @keyframes flicker{
+    0%,92%,100%{opacity:1;}
+    93%{opacity:0.6;}
+    94%{opacity:1;}
+    95%{opacity:0.4;}
+    96%{opacity:1;}
+  }
+  .hero-sub{
+    margin-top:22px;
+    font-size:19px;
+    color:var(--text-dim);
+    max-width:460px;
+    font-weight:500;
+  }
+  .hero-sub b{color:var(--cyan);font-weight:600;}
+  .hero-ctas{
+    margin-top:36px;
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .btn{
+    font-family:var(--font-mono);
+    font-size:14px;
+    letter-spacing:1px;
+    padding:14px 26px;
+    border:1px solid var(--line);
+    transition:all .2s;
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+  }
+  .btn-primary{
+    background:var(--red);
+    border-color:var(--red);
+    color:#0a0a0a;
+    font-weight:700;
+  }
+  .btn-primary:hover{
+    box-shadow:0 0 24px rgba(255,45,77,0.55);
+    transform:translateY(-1px);
+  }
+  .btn-ghost{
+    color:var(--text);
+  }
+  .btn-ghost:hover{border-color:var(--cyan);color:var(--cyan);}
+
+  /* ---------- signature: shield scoreboard ---------- */
+  .shield-wrap{
+    position:relative;
+    display:flex;
+    justify-content:center;
+  }
+  .shield{
+    position:relative;
+    width:100%;
+    max-width:340px;
+    aspect-ratio:0.86/1;
+    background:linear-gradient(160deg, var(--bg3), var(--bg2));
+    clip-path:polygon(50% 0%, 100% 18%, 100% 62%, 50% 100%, 0% 62%, 0% 18%);
+    border:1px solid var(--line);
+    box-shadow:0 0 0 1px rgba(255,255,255,0.02), 0 40px 80px -30px rgba(255,45,77,0.35);
+    padding:38px 30px 30px;
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+  }
+  .shield::before{
+    content:'';
+    position:absolute;
+    inset:10px;
+    clip-path:polygon(50% 0%, 100% 18%, 100% 62%, 50% 100%, 0% 62%, 0% 18%);
+    border:1px solid rgba(41,241,230,0.18);
+    pointer-events:none;
+  }
+  .shield-label{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:3px;
+    color:var(--cyan);
+    text-align:center;
+    text-transform:uppercase;
+  }
+  .shield-stat{
+    text-align:center;
+  }
+  .shield-stat .num{
+    font-family:var(--font-mono);
+    font-size:30px;
+    color:var(--text);
+    text-shadow:0 0 14px rgba(41,241,230,0.35);
+    letter-spacing:1px;
+  }
+  .shield-stat .lbl{
+    font-size:11px;
+    letter-spacing:2px;
+    color:var(--text-dim);
+    text-transform:uppercase;
+    margin-top:2px;
+  }
+  .shield-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px 8px;
+    margin-top:auto;
+    padding-top:14px;
+    border-top:1px solid var(--line);
+  }
+  .shield-grid .shield-stat .num{font-size:20px;color:var(--gold);text-shadow:0 0 12px rgba(255,188,61,0.4);}
+
+  /* ---------- sections ---------- */
+  section{
+    position:relative;
+    z-index:1;
+    padding:90px 32px;
+    border-top:1px solid var(--line);
+  }
+  .sec-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    margin-bottom:48px;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  .sec-eyebrow{
+    font-family:var(--font-mono);
+    font-size:12px;
+    letter-spacing:3px;
+    color:var(--red);
+    text-transform:uppercase;
+  }
+  .sec-title{
+    font-family:var(--font-display);
+    font-size:clamp(28px,3.4vw,40px);
+    text-transform:uppercase;
+    letter-spacing:1px;
+    font-weight:700;
+  }
+  .sec-title span{color:var(--cyan);}
+
+  /* reveal on scroll */
+  .reveal{
+    opacity:0;
+    transform:translateY(24px);
+    transition:opacity .7s ease, transform .7s ease;
+  }
+  .reveal.in{opacity:1;transform:translateY(0);}
+
+  /* ---------- about ---------- */
+  .about-body{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:60px;
+    align-items:start;
+  }
+  .about-body p{
+    color:var(--text-dim);
+    font-size:18px;
+    margin-bottom:18px;
+  }
+  .about-body p b{color:var(--text);font-weight:600;}
+  .stat-row{
+    display:flex;
+    gap:36px;
+    margin-top:30px;
+  }
+  .stat-row div .num{
+    font-family:var(--font-mono);
+    font-size:32px;
+    color:var(--cyan);
+  }
+  .stat-row div .lbl{
+    font-size:12px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--text-dim);
+    margin-top:4px;
+  }
+  .quote-block{
+    border-left:2px solid var(--red);
+    padding-left:24px;
+    font-family:var(--font-display);
+    font-size:22px;
+    line-height:1.4;
+    color:var(--text);
+  }
+  .quote-block cite{
+    display:block;
+    margin-top:16px;
+    font-family:var(--font-mono);
+    font-size:12px;
+    font-style:normal;
+    letter-spacing:2px;
+    color:var(--text-dim);
+  }
+
+  /* ---------- battlegrounds / platforms ---------- */
+  .platform-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:26px;
+  }
+  .platform-card{
+    background:var(--bg3);
+    border:1px solid var(--line);
+    padding:34px 28px;
+    transition:all .25s;
+  }
+  .platform-card:hover{
+    border-color:var(--red);
+    transform:translateY(-6px);
+    box-shadow:0 20px 40px -22px rgba(255,45,77,0.45);
+  }
+  .platform-icon{
+    width:52px;height:52px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border:1px solid var(--line);
+    color:var(--cyan);
+    margin-bottom:22px;
+  }
+  .platform-card:hover .platform-icon{
+    color:var(--red);
+    border-color:var(--red);
+  }
+  .platform-icon svg{width:24px;height:24px;}
+  .platform-title{
+    font-family:var(--font-display);
+    font-size:19px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    margin-bottom:12px;
+  }
+  .platform-desc{
+    color:var(--text-dim);
+    font-size:15.5px;
+  }
+
+  /* ---------- videos ---------- */
+  .video-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:26px;
+  }
+  .vcard{
+    background:var(--bg3);
+    border:1px solid var(--line);
+    transition:transform .25s, border-color .25s, box-shadow .25s;
+    overflow:hidden;
+  }
+  .vcard:hover{
+    transform:translateY(-6px);
+    border-color:var(--cyan);
+    box-shadow:0 20px 40px -20px rgba(41,241,230,0.35);
+  }
+  .thumb{
+    aspect-ratio:16/9;
+    background:
+      radial-gradient(circle at 30% 20%, rgba(255,45,77,0.35), transparent 55%),
+      radial-gradient(circle at 75% 75%, rgba(41,241,230,0.25), transparent 55%),
+      linear-gradient(135deg, #1b1926, #0c0b12);
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .thumb .play{
+    width:52px;height:52px;
+    border-radius:50%;
+    border:1px solid rgba(255,255,255,0.35);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(0,0,0,0.35);
+    backdrop-filter:blur(4px);
+  }
+  .thumb .play::after{
+    content:'';
+    border-left:11px solid var(--text);
+    border-top:7px solid transparent;
+    border-bottom:7px solid transparent;
+    margin-left:3px;
+  }
+  .thumb .dur{
+    position:absolute;
+    right:10px;bottom:10px;
+    font-family:var(--font-mono);
+    font-size:11px;
+    background:rgba(0,0,0,0.65);
+    padding:2px 7px;
+    letter-spacing:1px;
+  }
+  .vcard .meta{padding:16px 18px 20px;}
+  .vcard .vtitle{
+    font-weight:600;
+    font-size:16.5px;
+    margin-bottom:8px;
+  }
+  .vcard .vsub{
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--text-dim);
+    letter-spacing:0.5px;
+  }
+
+  /* ---------- schedule ---------- */
+  .fixtures{
+    border:1px solid var(--line);
+  }
+  .fixture-row{
+    display:grid;
+    grid-template-columns:110px 1fr 140px 90px;
+    align-items:center;
+    padding:20px 26px;
+    border-bottom:1px solid var(--line);
+    gap:16px;
+  }
+  .fixture-row:last-child{border-bottom:none;}
+  .fixture-row .day{
+    font-family:var(--font-display);
+    font-size:15px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color:var(--text);
+  }
+  .fixture-row .desc{
+    color:var(--text-dim);
+    font-size:15.5px;
+  }
+  .fixture-row .time{
+    font-family:var(--font-mono);
+    font-size:14px;
+    color:var(--cyan);
+    text-align:right;
+  }
+  .live-tag{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:1.5px;
+    color:var(--gold);
+    border:1px solid var(--gold);
+    padding:4px 10px;
+    text-align:center;
+    animation:pulse 1.8s infinite;
+  }
+  @keyframes pulse{
+    0%,100%{box-shadow:0 0 0 rgba(255,188,61,0);}
+    50%{box-shadow:0 0 12px rgba(255,188,61,0.5);}
+  }
+  .off-tag{
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--text-dim);
+    text-align:center;
+  }
+
+  /* ---------- war room / socials ---------- */
+  .warroom{
+    text-align:center;
+  }
+  .warroom .sec-head{justify-content:center;flex-direction:column;align-items:center;text-align:center;}
+  .warroom p.lead{
+    color:var(--text-dim);
+    max-width:520px;
+    margin:0 auto 46px;
+    font-size:18px;
+  }
+  .qr-block{
+    display:inline-flex;
+    flex-direction:column;
+    align-items:center;
+    gap:14px;
+    padding:22px;
+    margin:0 auto 46px;
+    background:var(--bg3);
+    border:1px solid var(--line);
+    transition:all .25s;
+  }
+  .qr-block:hover{
+    border-color:var(--cyan);
+    box-shadow:0 0 28px rgba(41,241,230,0.35);
+    transform:translateY(-3px);
+  }
+  .qr-img{
+    width:150px;
+    height:150px;
+    background:#fff;
+    padding:10px;
+    display:block;
+  }
+  .qr-caption{
+    font-family:var(--font-mono);
+    font-size:12px;
+    letter-spacing:2px;
+    color:var(--cyan);
+    text-transform:uppercase;
+  }
+
+  .social-grid{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:20px;
+    max-width:760px;
+    margin:0 auto;
+  }
+  .social-card{
+    border:1px solid var(--line);
+    background:var(--bg3);
+    padding:28px 14px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:12px;
+    transition:all .25s;
+  }
+  .social-card:hover{
+    border-color:var(--red);
+    transform:translateY(-4px);
+    box-shadow:0 16px 32px -18px rgba(255,45,77,0.5);
+  }
+  .social-card svg{width:26px;height:26px;stroke:var(--text);fill:none;stroke-width:1.6;}
+  .social-card:hover svg{stroke:var(--red);}
+  .social-card span{
+    font-family:var(--font-mono);
+    font-size:12px;
+    letter-spacing:1.5px;
+    color:var(--text-dim);
+  }
+
+  /* ---------- footer ---------- */
+  footer{
+    padding:40px 32px;
+    border-top:1px solid var(--line);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+    position:relative;
+    z-index:1;
+  }
+  footer .fbrand{
+    font-family:var(--font-display);
+    font-size:14px;
+    letter-spacing:2px;
+    color:var(--text-dim);
+  }
+  footer .fnote{
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--text-dim);
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width:880px){
+    .navlinks{display:none;}
+    .hero{grid-template-columns:1fr;padding-top:64px;}
+    .shield-wrap{order:-1;}
+    .shield{max-width:260px;}
+    .about-body{grid-template-columns:1fr;gap:34px;}
+    .platform-grid{grid-template-columns:1fr;}
+    .video-grid{grid-template-columns:1fr 1fr;}
+    .social-grid{grid-template-columns:1fr 1fr;}
+    .fixture-row{grid-template-columns:80px 1fr 80px;}
+    .fixture-row .time{display:none;}
+  }
+  @media (max-width:520px){
+    .video-grid{grid-template-columns:1fr;}
+    .social-grid{grid-template-columns:1fr 1fr;}
+    section{padding:64px 22px;}
+    nav{padding:16px 22px;}
+    .hero{padding-left:22px;padding-right:22px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+    html{scroll-behavior:auto;}
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-floor"></div>
+
+<header>
+  <nav>
+    <div class="brand"><span class="mark"></span>GHOST OF SPARTA</div>
+    <div class="navlinks">
+      <a href="#origin">Origin</a>
+      <a href="#battlegrounds">Battlegrounds</a>
+      <a href="#highlights">Highlights</a>
+      <a href="#fixtures">Fixtures</a>
+      <a href="#warroom">War Room</a>
+    </div>
+    <a href="https://www.youtube.com/@Ghostofspxrta" target="_blank" rel="noopener" class="nav-cta">SUBSCRIBE</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div>
+    <div class="hero-eyebrow">Cricket 24 &nbsp;·&nbsp; Content Creator</div>
+    <h1 class="title"><span class="ghost">Ghost of</span><span class="sparta">Sparta</span></h1>
+    <p class="hero-sub">No mercy in the nets, no mercy at the crease. <b>Cricket 24</b> career mode, custom tournaments, and clutch run-chases — every innings fought like the last stand at Thermopylae.</p>
+    <div class="hero-ctas">
+      <a href="https://youtube.com/shorts/4QYke3kYaCM?si=asz00plcTU9V43kQ" target="_blank" rel="noopener" class="btn btn-primary">Watch Latest ▸</a>
+      <a href="#warroom" class="btn btn-ghost">Join the Squad</a>
+    </div>
+  </div>
+
+  <div class="shield-wrap">
+    <div class="shield">
+      <div class="shield-label">Career Scoreboard</div>
+      <div class="shield-stat">
+        <div class="num">247</div>
+        <div class="lbl">Matches Played</div>
+      </div>
+      <div class="shield-stat">
+        <div class="num">61.4</div>
+        <div class="lbl">Win Rate %</div>
+      </div>
+      <div class="shield-grid">
+        <div class="shield-stat">
+          <div class="num">312</div>
+          <div class="lbl">Sixes Hit</div>
+        </div>
+        <div class="shield-stat">
+          <div class="num">89</div>
+          <div class="lbl">Wickets</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="origin">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <div class="sec-eyebrow">Innings I</div>
+        <div class="sec-title">The <span>Origin</span></div>
+      </div>
+    </div>
+    <div class="about-body reveal">
+      <div>
+        <p>Every legend needs an origin story. Mine started with a controller, a losing streak, and a refusal to accept defeat. <b>Ghost of Sparta</b> was built on one rule — grind until the game bends to your will.</p>
+        <p>Now it's full <b>Cricket 24</b> career campaigns, community-picked squads, and last-over chases streamed raw — no scripted highlights, just the actual battle.</p>
+        <div class="stat-row">
+          <div><div class="num">4</div><div class="lbl">Years Grinding</div></div>
+          <div><div class="num">18K+</div><div class="lbl">Community</div></div>
+          <div><div class="num">6</div><div class="lbl">Uploads / Week</div></div>
+        </div>
+      </div>
+      <div class="quote-block">
+        "This is Sparta." — except it's a run chase in the 49th over and the required rate is climbing.
+        <cite>— GHOST OF SPARTA, probably mid-clutch</cite>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="battlegrounds">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <div class="sec-eyebrow">Where I Play</div>
+        <div class="sec-title">The <span>Battlegrounds</span></div>
+      </div>
+    </div>
+    <div class="platform-grid reveal">
+      <div class="platform-card">
+        <div class="platform-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 16v4"/></svg>
+        </div>
+        <div class="platform-title">PC Gameplay</div>
+        <div class="platform-desc">Maxed-out settings, mod support, and keyboard precision on every pitch.</div>
+      </div>
+      <div class="platform-card">
+        <div class="platform-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="7" width="16" height="10" rx="2"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/></svg>
+        </div>
+        <div class="platform-title">PS5 Gameplay</div>
+        <div class="platform-desc">DualSense haptics, 4K action, and console-native career campaigns.</div>
+      </div>
+      <div class="platform-card">
+        <div class="platform-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg>
+        </div>
+        <div class="platform-title">Live Streaming</div>
+        <div class="platform-desc">Custom matches online — squad up, join the lobby, and battle in real time.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="highlights">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <div class="sec-eyebrow">Innings II</div>
+        <div class="sec-title">The <span>Highlights</span></div>
+      </div>
+      <a href="#" class="btn btn-ghost" style="padding:10px 18px;">Full Archive ▸</a>
+    </div>
+    <div class="video-grid reveal">
+      <div class="vcard">
+        <div class="thumb"><div class="play"></div><div class="dur">14:22</div></div>
+        <div class="meta">
+          <div class="vtitle">Last Over, 19 Runs Needed — CHASE FROM HELL</div>
+          <div class="vsub">128K views · Cricket 24</div>
+        </div>
+      </div>
+      <div class="vcard">
+        <div class="thumb"><div class="play"></div><div class="dur">22:07</div></div>
+        <div class="meta">
+          <div class="vtitle">I Built the Most Broken Bowling Attack</div>
+          <div class="vsub">94K views · Cricket 24</div>
+        </div>
+      </div>
+      <div class="vcard">
+        <div class="thumb"><div class="play"></div><div class="dur">31:45</div></div>
+        <div class="meta">
+          <div class="vtitle">Career Mode Ep. 12 — The Ashes Decider</div>
+          <div class="vsub">76K views · Cricket 24</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="fixtures">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <div class="sec-eyebrow">Match Calendar</div>
+        <div class="sec-title">Stream <span>Fixtures</span></div>
+      </div>
+    </div>
+    <div class="fixtures reveal">
+      <div class="fixture-row">
+        <div class="day">Mon</div>
+        <div class="desc">Career Mode — Season Grind</div>
+        <div class="time">8:00 PM IST</div>
+        <div class="live-tag">LIVE</div>
+      </div>
+      <div class="fixture-row">
+        <div class="day">Wed</div>
+        <div class="desc">Community Custom Tournament</div>
+        <div class="time">8:00 PM IST</div>
+        <div class="off-tag">Upcoming</div>
+      </div>
+      <div class="fixture-row">
+        <div class="day">Fri</div>
+        <div class="desc">Ranked Online Battles</div>
+        <div class="time">9:00 PM IST</div>
+        <div class="off-tag">Upcoming</div>
+      </div>
+      <div class="fixture-row">
+        <div class="day">Sun</div>
+        <div class="desc">Highlight Reel Reaction + Q&A</div>
+        <div class="time">6:00 PM IST</div>
+        <div class="off-tag">Upcoming</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="warroom" class="warroom">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <div class="sec-eyebrow">Recruitment</div>
+        <div class="sec-title">The <span>War Room</span></div>
+      </div>
+    </div>
+    <p class="lead reveal">Every army needs its ranks. Fall in — follow the channel across platforms and never miss a chase.</p>
+
+    <a href="https://www.youtube.com/@Ghostofspxrta" target="_blank" rel="noopener" class="qr-block reveal" aria-label="Scan to join Ghost of Sparta on YouTube">
+      <img src="data:image/png;base64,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" alt="QR code to Ghost of Sparta YouTube channel" class="qr-img">
+      <span class="qr-caption">Scan to Join the Squad</span>
+    </a>
+
+    <div class="social-grid reveal">
+      <a href="https://www.youtube.com/@Ghostofspxrta" target="_blank" rel="noopener" class="social-card" aria-label="YouTube">
+        <svg viewBox="0 0 24 24"><path d="M22 12s0-3.4-.4-5a3 3 0 0 0-2.1-2.1C17.9 4.5 12 4.5 12 4.5s-5.9 0-7.5.4A3 3 0 0 0 2.4 7C2 8.6 2 12 2 12s0 3.4.4 5a3 3 0 0 0 2.1 2.1c1.6.4 7.5.4 7.5.4s5.9 0 7.5-.4A3 3 0 0 0 21.6 17c.4-1.6.4-5 .4-5Z"/><path d="M10 9.5v5l4.5-2.5Z"/></svg>
+        <span>YOUTUBE</span>
+      </a>
+      <a href="#" class="social-card" aria-label="Twitch">
+        <svg viewBox="0 0 24 24"><path d="M4 3 3 6v13h5v3l3-3h4l5-5V3Z"/><path d="M15 7v5M10 7v5"/></svg>
+        <span>TWITCH</span>
+      </a>
+      <a href="#" class="social-card" aria-label="X / Twitter">
+        <svg viewBox="0 0 24 24"><path d="m3 3 7.5 9.5L3.5 21H6l6-6.8L17 21h4l-8-10 7-8h-2.5l-5.3 6L7 3Z"/></svg>
+        <span>X</span>
+      </a>
+      <a href="#" class="social-card" aria-label="Discord">
+        <svg viewBox="0 0 24 24"><path d="M8 9c1.5-1 6.5-1 8 0M8 15c1.5 1 6.5 1 8 0"/><path d="M6 8.5C9 6.8 15 6.8 18 8.5c1.4 3 1.7 6 1 8.5-2 1.7-4 2-4 2l-.8-1.6M6 8.5c-1.4 3-1.7 6-1 8.5 2 1.7 4 2 4 2l.8-1.6"/><circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/></svg>
+        <span>DISCORD</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="fbrand">GHOST OF SPARTA</div>
+  <div class="fnote">© 2026 · CRICKET 24 CONTENT · ALL WICKETS FALL EVENTUALLY</div>
+</footer>
+
+<script>
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, {threshold:0.12});
+  revealEls.forEach(el=>io.observe(el));
+</script>
+
+</body>
+</html>
